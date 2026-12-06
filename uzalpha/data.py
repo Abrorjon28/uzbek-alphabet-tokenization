@@ -1,9 +1,11 @@
-"""Loading and preparing text samples.
+"""Experiment presets and text loading.
 
-Books (in-domain): tahrirchi/uz-books-v2, split "lat".
-News (out-of-domain): tahrirchi/uz-crawl, split "news".
+Books (training + in-domain test): tahrirchi/uz-books-v2, split "lat".
+News (out-of-domain test):         tahrirchi/uz-crawl,    split "news".
 
-Both are streamed, so only the requested amount of text is downloaded.
+Both datasets are streamed, so only the requested amount of text is
+downloaded. The in-domain test set is taken from the *next* books in the same
+stream after the training budget is used up, so no book is in both sets.
 """
 
 from __future__ import annotations
@@ -13,11 +15,46 @@ import re
 from pathlib import Path
 from typing import Iterable, Iterator
 
-MAX_LINE_CHARS = 2000  # SentencePiece has a per-line length limit
+MAX_LINE_CHARS = 2000  # SentencePiece rejects very long lines (max_sentence_length)
+MIN_LINE_CHARS = 20
+
+BOOKS = ("tahrirchi/uz-books-v2", "lat")
+NEWS = ("tahrirchi/uz-crawl", "news")
+
+# chars: (train, in-domain test, out-of-domain test)
+# vocab: family -> vocabulary sizes to train
+PRESETS = {
+    "full": {
+        "chars": (60_000_000, 3_000_000, 3_000_000),
+        "vocab": {
+            "spm": [1024, 2048, 4096, 8192, 16384, 32768, 65536, 131072],
+            "spm_noscript": [4096, 16384, 65536],
+            "bytelevel": [4096, 16384, 65536],
+        },
+    },
+    "quick": {
+        "chars": (15_000_000, 1_000_000, 1_000_000),
+        "vocab": {
+            "spm": [1024, 4096, 16384],
+            "spm_noscript": [4096, 16384],
+            "bytelevel": [4096, 16384],
+        },
+    },
+    # Offline check of the whole pipeline on a small local file (--local-file).
+    # The file is split 80/10/10 into train/test/ood; char budgets are unlimited.
+    "smoke": {
+        "chars": (10**12, 10**12, 10**12),
+        "vocab": {
+            "spm": [400, 800],
+            "spm_noscript": [400],
+            "bytelevel": [600],
+        },
+    },
+}
 
 
-def _chunk_lines(text: str) -> Iterator[str]:
-    """Split a document into lines no longer than MAX_LINE_CHARS."""
+def chunk_lines(text: str) -> Iterator[str]:
+    """Split a document into clean lines of 20..2000 characters (cut at spaces)."""
     for line in text.split("\n"):
         line = re.sub(r"\s+", " ", line).strip()
         while len(line) > MAX_LINE_CHARS:
@@ -25,14 +62,20 @@ def _chunk_lines(text: str) -> Iterator[str]:
             cut = cut if cut > 0 else MAX_LINE_CHARS
             yield line[:cut]
             line = line[cut:].strip()
-        if len(line) >= 20:
+        if len(line) >= MIN_LINE_CHARS:
             yield line
 
 
-def _take_chars(docs: Iterable[str], budget: int) -> list[str]:
+def take_chars(docs: Iterable[str], budget: int) -> list[str]:
+    """Take lines from ``docs`` until ``budget`` characters are collected.
+
+    Stops in the middle of a document. When ``docs`` is a shared generator,
+    the next call therefore starts at the *next* document, so two consecutive
+    calls never share a document.
+    """
     out, used = [], 0
     for doc in docs:
-        for line in _chunk_lines(doc):
+        for line in chunk_lines(doc):
             out.append(line)
             used += len(line)
             if used >= budget:
@@ -40,46 +83,47 @@ def _take_chars(docs: Iterable[str], budget: int) -> list[str]:
     return out
 
 
-def stream_hf(name: str, split: str, skip_docs: int = 0) -> Iterator[str]:
+def stream_hf(name: str, split: str) -> Iterator[str]:
     from datasets import load_dataset
 
-    ds = load_dataset(name, split=split, streaming=True)
-    for i, row in enumerate(ds):
-        if i < skip_docs:
-            continue
-        yield row["text"]
+    for row in load_dataset(name, split=split, streaming=True):
+        text = row.get("text")
+        if text:
+            yield text
 
 
 def load_samples(
-    train_chars: int = 60_000_000,
-    test_chars: int = 3_000_000,
-    ood_chars: int = 3_000_000,
+    train_chars: int,
+    test_chars: int,
+    ood_chars: int,
     local_file: str | None = None,
     seed: int = 0,
 ) -> dict[str, list[str]]:
     """Return {"train", "test", "ood"} lists of lines.
 
-    Train and test come from different books (no book appears in both).
-    With ``local_file`` (one document per blank-line-separated block) the
-    pipeline runs offline, which is used for the smoke test.
+    With ``local_file`` (documents separated by blank lines) everything runs
+    offline: documents are shuffled and split 80/10/10.
     """
     if local_file:
-        blocks = Path(local_file).read_text(encoding="utf-8").split("\n\n")
-        random.Random(seed).shuffle(blocks)
-        n = len(blocks)
+        text = Path(local_file).read_text(encoding="utf-8")
+        docs = [d for d in re.split(r"\n\s*\n", text) if d.strip()]
+        if len(docs) < 10:
+            raise ValueError(f"{local_file}: need at least 10 blank-line-separated documents, got {len(docs)}")
+        random.Random(seed).shuffle(docs)
+        a, b = int(len(docs) * 0.8), int(len(docs) * 0.9)
         return {
-            "train": _take_chars(blocks[: int(n * 0.8)], train_chars),
-            "test": _take_chars(blocks[int(n * 0.8): int(n * 0.9)], test_chars),
-            "ood": _take_chars(blocks[int(n * 0.9):], ood_chars),
+            "train": take_chars(docs[:a], train_chars),
+            "test": take_chars(docs[a:b], test_chars),
+            "ood": take_chars(docs[b:], ood_chars),
         }
 
-    books = stream_hf("tahrirchi/uz-books-v2", "lat")
-    train = _take_chars(books, train_chars)
-    # continue the same stream: the next books are unseen during training
-    test = _take_chars(books, test_chars)
-    ood = _take_chars(stream_hf("tahrirchi/uz-crawl", "news"), ood_chars)
+    books = stream_hf(*BOOKS)
+    train = take_chars(books, train_chars)
+    test = take_chars(books, test_chars)  # continues the stream: unseen books
+    ood = take_chars(stream_hf(*NEWS), ood_chars)
     return {"train": train, "test": test, "ood": ood}
 
 
 def count_words(lines: list[str]) -> int:
+    """Whitespace-separated words."""
     return sum(len(line.split()) for line in lines)

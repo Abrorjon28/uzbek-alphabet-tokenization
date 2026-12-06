@@ -5,3 +5,6 @@ __pycache__/
 *.vocab
 corpus.txt
 .ipynb_checkpoints/
+.venv/
+runs/
+*.zip
