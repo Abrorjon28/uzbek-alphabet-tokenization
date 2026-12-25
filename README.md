@@ -250,3 +250,5 @@ Code: MIT (see [LICENSE](LICENSE)). The datasets belong to their owners: uz-book
 **Abrorjon Qodiraliyev**, Namangan Presidential School, Uzbekistan.
 
 Builds on an earlier analysis by [Kilichbek](https://t.me/equilibrium424/673).
+
+I ran this experiment. The code was written with Claude Code.
