@@ -1,5 +1,7 @@
 # Does the new Uzbek alphabet make tokenization cheaper?
 
+The new Uzbek alphabet seems to save 14% of tokens. I found that most of that comes from one tokenizer setting. Turn it off, and the saving drops below 1%.
+
 ## Overview
 
 Uzbekistan adopted a revised Latin alphabet on **21 October 2026**. It takes effect on **22 April 2027**. It changes four letters:
@@ -12,8 +14,6 @@ Uzbekistan adopted a revised Latin alphabet on **21 October 2026**. It takes eff
 | Ch ch | Ç ç |
 
 Language models do not read letters. They read **tokens**, pieces of text taken from a fixed vocabulary. The number of tokens decides how much text fits into a model's context, how much an API call costs and how long processing takes. This repository measures how many tokens Uzbek text needs in the old and the new alphabet. It also asks why the difference exists.
-
-> **Credit.** This project started as a replication of an analysis by **Kilichbek** ([@kilich_bek_blog](https://t.me/equilibrium424/673)). That analysis trained BPE tokenizers on Uzbek books in both alphabets and found that the new alphabet needs about **14% fewer tokens**, almost entirely because of Ö and Ğ. This repository rebuilds that setup from the published description and extends it with the questions below. Any mistakes in the replication are mine.
 
 ## Background and motivation
 
@@ -249,4 +249,4 @@ Code: MIT (see [LICENSE](LICENSE)). The datasets belong to their owners: uz-book
 
 **Abrorjon Qodiraliyev**, Namangan Presidential School, Uzbekistan.
 
-Original analysis and idea: **Kilichbek** ([@kilich_bek_blog](https://t.me/equilibrium424/673)).
+Builds on an earlier analysis by [Kilichbek](https://t.me/equilibrium424/673).
