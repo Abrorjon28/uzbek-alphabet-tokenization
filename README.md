@@ -156,7 +156,68 @@ python run_experiment.py --preset smoke --local-file sample.txt --skip-real   # 
 
 ## Results
 
-*To be filled in after the full run.*
+All numbers below come from the `full` run in [results/](results/) (finished 6 December 2026, 919 seconds). Training used 60M characters (936,119 lines). Each test split had 3M characters: 361,756 words of books (`test`) and 358,378 words of news (`ood`). Every trained tokenizer reached the vocabulary size it was asked for.
+
+### RQ1: Does the new alphabet save tokens?
+
+Yes. With the default SentencePiece tokenizer (`spm`), the new alphabet needs **13.3% fewer tokens on books and 13.9% fewer on news** at the largest vocabulary (131,072). This is close to the ~14% in the original analysis. Almost all of the saving comes from Ö and Ğ (`og_only`). Ş and Ç add at most 0.8 points.
+
+| `spm` vocab size | Books: Ö/Ğ only | Books: new | News: Ö/Ğ only | News: new |
+|---:|---:|---:|---:|---:|
+| 1,024 | 4.29% | 4.30% | 3.61% | 3.70% |
+| 4,096 | 7.31% | 7.30% | 6.73% | 7.09% |
+| 16,384 | 10.23% | 10.25% | 9.96% | 9.98% |
+| 65,536 | 12.43% | 12.54% | 12.22% | 12.96% |
+| 131,072 | 13.17% | 13.31% | 13.08% | 13.85% |
+
+*% fewer tokens than `old`. The full sweep (all eight sizes) is in [results/sweep.csv](results/sweep.csv).*
+
+The saving grows with vocabulary size. In the old alphabet, `Oʻzbekiston Respublikasi toʻgʻrisida qonun` stays in 10 pieces even at 131,072, because ʻ is always split off (`▁O | ʻ | zbekiston | ▁Respublikasi | ▁to | ʻ | g | ʻ | risida | ▁qonun`). In the new alphabet, it becomes 4 whole words (`▁Özbekiston | ▁Respublikasi | ▁töğrisida | ▁qonun`). At 131,072, fertility drops from 1.680 to 1.457 tokens per word on books and from 1.676 to 1.444 on news.
+
+| Books (`test`) | News (`ood`) |
+|---|---|
+| ![spm fertility, books](figures/fertility_spm_test.png) | ![spm fertility, news](figures/fertility_spm_ood.png) |
+
+### RQ2: Does the saving depend on tokenizer design?
+
+Yes, almost completely. Once ʻ is allowed to merge with the letter before it (`spm_noscript`), or with byte-level BPE, the new alphabet saves **less than 1%**. The ~14% is mainly a cost of SentencePiece's script splitting, not of the old alphabet itself.
+
+| Family (vocab 65,536) | Books: new | News: new | Books: `old_apostrophe` | News: `old_apostrophe` |
+|---|---:|---:|---:|---:|
+| `spm` | 12.54% | 12.96% | −0.00% | 0.00% |
+| `spm_noscript` | 0.14% | 0.92% | −0.00% | 0.00% |
+| `bytelevel` | 0.00% | 0.52% | −13.46% | −13.30% |
+
+*% fewer tokens than `old`. A negative value means more tokens.*
+
+At the other sizes (4,096 and 16,384), the new alphabet saves between −0.04% and 0.42% for these two families. The way Oʻ is typed matters in another place: for byte-level BPE, writing `'` instead of ʻ costs 6.5–13.5% **more** tokens, and the gap grows with vocabulary size. For both SentencePiece families, the two spellings cost the same.
+
+![Savings vs old, all families](figures/savings.png)
+
+### RQ3: How do production tokenizers handle it?
+
+Six of the seven tokenizers loaded. **mT5 failed to load** and is missing from the results. The table shows token counts on 3,000 book test lines (23,146 words), compared with the official ʻ spelling.
+
+| Tokenizer | Fertility with ʻ | `'` | `‘` | `` ` `` | New alphabet |
+|---|---:|---:|---:|---:|---:|
+| GPT-4o (`o200k_base`) | 2.774 | −0.58% | +0.81% | +2.76% | −0.16% |
+| GPT-4 (`cl100k_base`) | 3.529 | −5.05% | −3.72% | −3.83% | −5.76% |
+| Llama 3.1 | 3.439 | −5.34% | −3.82% | −3.93% | **−8.80%** |
+| Qwen 2.5 | 3.424 | −1.36% | 0.00% | −0.11% | −4.56% |
+| Gemma 2 | 3.060 | −0.01% | 0.00% | −0.00% | −4.09% |
+| BLOOM | 3.170 | −2.78% | 0.00% | 0.00% | −0.20% |
+
+*% tokens compared with ʻ. A negative value means fewer tokens.*
+
+The official ʻ is the most expensive spelling, or practically tied for it, in every tokenizer except GPT-4o, where `‘` and `` ` `` cost more. The new alphabet is the cheapest for GPT-4, Llama 3.1, Qwen 2.5 and Gemma 2, with 4–9% fewer tokens. For GPT-4o and BLOOM it changes almost nothing, and the plain apostrophe `'` saves more. For `Oʻzbekiston` alone, the new spelling `Özbekiston` takes one or two tokens fewer than `Oʻzbekiston` in every tokenizer ([results/real_spellings.csv](results/real_spellings.csv)).
+
+![Production tokenizers](figures/real_tokenizers.png)
+
+### In short
+
+- The ~14% saving replicates: 13.3% on books and 13.9% on news, almost all from Ö and Ğ.
+- It mostly reflects how SentencePiece splits ʻ by default. Without that split, the saving drops below 1%.
+- Today's LLM tokenizers already need 4–9% fewer tokens for new-alphabet text, except GPT-4o and BLOOM, where it makes almost no difference.
 
 ## Limitations
 

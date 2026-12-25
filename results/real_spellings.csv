@@ -1,0 +1,31 @@
+tokenizer,spelling,text,n_tokens,pieces
+GPT-4o (o200k_base),turned_comma,Oʻzbekiston,4,O | ʻ | z | bekiston
+GPT-4o (o200k_base),apostrophe,O'zbekiston,3,O | 'z | bekiston
+GPT-4o (o200k_base),left_quote,O‘zbekiston,2,O | ‘zbekiston
+GPT-4o (o200k_base),backtick,O`zbekiston,4,O | ` | z | bekiston
+GPT-4o (o200k_base),new_alphabet,Özbekiston,3,Ö | z | bekiston
+GPT-4 (cl100k_base),turned_comma,Oʻzbekiston,5,O | \xca | \xbb | zbek | iston
+GPT-4 (cl100k_base),apostrophe,O'zbekiston,4,O | ' | zbek | iston
+GPT-4 (cl100k_base),left_quote,O‘zbekiston,4,O | ‘ | zbek | iston
+GPT-4 (cl100k_base),backtick,O`zbekiston,4,O | ` | zbek | iston
+GPT-4 (cl100k_base),new_alphabet,Özbekiston,3,Ö | zbek | iston
+Llama 3.1,turned_comma,Oʻzbekiston,5,O | � | � | zbek | iston
+Llama 3.1,apostrophe,O'zbekiston,4,O | ' | zbek | iston
+Llama 3.1,left_quote,O‘zbekiston,4,O | ‘ | zbek | iston
+Llama 3.1,backtick,O`zbekiston,4,O | ` | zbek | iston
+Llama 3.1,new_alphabet,Özbekiston,3,Ö | zbek | iston
+Qwen 2.5,turned_comma,Oʻzbekiston,4,O | ʻ | zbek | iston
+Qwen 2.5,apostrophe,O'zbekiston,4,O | ' | zbek | iston
+Qwen 2.5,left_quote,O‘zbekiston,4,O | ‘ | zbek | iston
+Qwen 2.5,backtick,O`zbekiston,4,O | ` | zbek | iston
+Qwen 2.5,new_alphabet,Özbekiston,3,Ö | zbek | iston
+Gemma 2,turned_comma,Oʻzbekiston,5,O | ʻ | z | bek | iston
+Gemma 2,apostrophe,O'zbekiston,5,O | ' | z | bek | iston
+Gemma 2,left_quote,O‘zbekiston,5,O | ‘ | z | bek | iston
+Gemma 2,backtick,O`zbekiston,5,O | ` | z | bek | iston
+Gemma 2,new_alphabet,Özbekiston,4,Ö | z | bek | iston
+BLOOM,turned_comma,Oʻzbekiston,5,O | ʻ | z | bek | iston
+BLOOM,apostrophe,O'zbekiston,4,O' | z | bek | iston
+BLOOM,left_quote,O‘zbekiston,5,O | ‘ | z | bek | iston
+BLOOM,backtick,O`zbekiston,5,O | ` | z | bek | iston
+BLOOM,new_alphabet,Özbekiston,4,Ö | z | bek | iston

@@ -1,0 +1,31 @@
+tokenizer,spelling,tokens,words,fertility,vs_correct_pct
+GPT-4o (o200k_base),turned_comma,64203,23146,2.7738,0.0
+GPT-4o (o200k_base),apostrophe,63828,23146,2.7576,-0.584
+GPT-4o (o200k_base),left_quote,64725,23146,2.7964,0.813
+GPT-4o (o200k_base),backtick,65977,23146,2.8505,2.763
+GPT-4o (o200k_base),new_alphabet,64099,23146,2.7693,-0.162
+GPT-4 (cl100k_base),turned_comma,81672,23146,3.5286,0.0
+GPT-4 (cl100k_base),apostrophe,77548,23146,3.3504,-5.049
+GPT-4 (cl100k_base),left_quote,78631,23146,3.3972,-3.723
+GPT-4 (cl100k_base),backtick,78541,23146,3.3933,-3.834
+GPT-4 (cl100k_base),new_alphabet,76967,23146,3.3253,-5.761
+Llama 3.1,turned_comma,79601,23146,3.4391,0.0
+Llama 3.1,apostrophe,75348,23146,3.2553,-5.343
+Llama 3.1,left_quote,76560,23146,3.3077,-3.82
+Llama 3.1,backtick,76471,23146,3.3039,-3.932
+Llama 3.1,new_alphabet,72597,23146,3.1365,-8.799
+Qwen 2.5,turned_comma,79261,23146,3.4244,0.0
+Qwen 2.5,apostrophe,78179,23146,3.3776,-1.365
+Qwen 2.5,left_quote,79262,23146,3.4244,0.001
+Qwen 2.5,backtick,79172,23146,3.4205,-0.112
+Qwen 2.5,new_alphabet,75651,23146,3.2684,-4.555
+Gemma 2,turned_comma,70837,23146,3.0604,0.0
+Gemma 2,apostrophe,70833,23146,3.0603,-0.006
+Gemma 2,left_quote,70837,23146,3.0604,0.0
+Gemma 2,backtick,70836,23146,3.0604,-0.001
+Gemma 2,new_alphabet,67938,23146,2.9352,-4.092
+BLOOM,turned_comma,73378,23146,3.1702,0.0
+BLOOM,apostrophe,71338,23146,3.0821,-2.78
+BLOOM,left_quote,73378,23146,3.1702,0.0
+BLOOM,backtick,73378,23146,3.1702,0.0
+BLOOM,new_alphabet,73233,23146,3.164,-0.198
